@@ -1,0 +1,32 @@
+# Rule khusus Kelompok 2 (dokumen Keamanan Aplikasi bagian 7.2), versi JavaScript / SQL.
+# Jalankan: semgrep scan --config p/javascript --config p/nextjs --config p/secrets --config .semgrep.yml
+rules:
+  - id: otp-weak-random
+    languages: [javascript]
+    severity: ERROR
+    message: OTP/token tidak boleh memakai Math.random (SR-AU-02). OTP dibuat di database dengan gen_random_bytes.
+    pattern: Math.random()
+  - id: no-dangerous-html
+    languages: [javascript]
+    severity: ERROR
+    message: Jangan memakai dangerouslySetInnerHTML (SR-IV-03).
+    pattern: <$X dangerouslySetInnerHTML={...} />
+  - id: owner-from-request
+    languages: [javascript]
+    severity: WARNING
+    message: dealer_id / role / harga / total tidak boleh diambil dari input form (SR-AZ-03).
+    pattern-either:
+      - pattern: $F.get('dealer_id')
+      - pattern: $F.get('role')
+      - pattern: $F.get('harga')
+      - pattern: $F.get('total')
+  - id: secret-in-log
+    languages: [javascript]
+    severity: ERROR
+    message: Jangan menulis secret / token / OTP ke log (SR-LG-02).
+    patterns:
+      - pattern-either:
+          - pattern: console.$M(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i)^(code|.*(secret|token|otp|sim_code).*)$
